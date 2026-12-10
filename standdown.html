@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stand Down Number | Money BLUF</title>
+<style>
+body{margin:0;background:#12151a;color:#f2efe6;font-family:Arial,sans-serif;padding:30px 20px}
+.wrap{max-width:480px;margin:auto}
+h1{color:#d8b26a;margin:6px 0}
+h2{color:#d8b26a;font-size:16px;margin:28px 0 0}
+label{display:block;margin:16px 0 6px;color:#b8bcc4;font-size:14px}
+input{width:100%;padding:12px;font-size:16px;border-radius:8px;border:0;background:#1e2227;color:#f2efe6;box-sizing:border-box}
+.hint{font-size:12px;color:#8d929b;margin-top:4px}
+button{width:100%;margin-top:22px;padding:14px;font-size:17px;font-weight:bold;border:0;border-radius:8px;background:#d8b26a;color:#12151a}
+.res{margin-top:24px;padding:20px;background:#1e2227;border-radius:12px}
+.big{font-size:34px;color:#d8b26a;font-weight:bold}
+.row{margin-top:14px;padding-top:14px;border-top:1px solid #2c3138}
+.small{color:#b8bcc4;font-size:13px;margin-top:6px}
+a{color:#d8b26a}
+details{margin-top:18px}summary{color:#d8b26a;cursor:pointer}
+footer{margin-top:30px;font-size:12px;color:#b8bcc4}
+.warn{color:#e8956d}
+</style></head><body><div class="wrap">
+<a href="index.html">&larr; Back</a>
+<h1>Stand Down Number</h1>
+<div class="small">How much you need invested to stand down for good, and what it takes to get there. All dollar amounts are in today's dollars. The tool adjusts for inflation.</div>
+
+<h2>THE BASICS</h2>
+<label>Current age</label><input id="age" type="number" value="30">
+<label>Target retirement age</label><input id="target" type="number" value="50">
+<div class="hint">Not sure yet? Try a few ages and compare.</div>
+<label>Monthly spending in retirement ($, today's dollars)</label><input id="spend" type="number" value="5000">
+<div class="hint">Unsure? Multiply your current monthly spending by 0.8.</div>
+<label>Current retirement savings ($)</label><input id="bal" type="number" value="50000">
+<div class="hint">TSP, IRA, brokerage, HSA, spouse accounts. Everything invested for retirement.</div>
+<label>Yearly contributions ($)</label><input id="contrib" type="number" value="15000">
+<div class="hint">Include your TSP contributions plus the BRS match, and any IRA or brokerage deposits.</div>
+
+<h2>MILITARY INCOME (OPTIONAL)</h2>
+<label>Monthly military pension ($, today's dollars)</label><input id="pen" type="number" value="0">
+<label>Age pension starts</label><input id="penAge" type="number" value="">
+<div class="hint">Use the pension calculator on this site for your estimate. Leave blank to start at retirement.</div>
+<label>Monthly Social Security ($, today's dollars)</label><input id="ss" type="number" value="0">
+<label>Age Social Security starts</label><input id="ssAge" type="number" value="67">
+
+<details><summary>Advanced assumptions</summary>
+<label>Inflation (%)</label><input id="inf" type="number" step="0.1" value="3">
+<label>Average yearly investment return (%)</label><input id="ret" type="number" step="0.1" value="7">
+<label>Withdrawal rate (%)</label><input id="swr" type="number" step="0.05" value="">
+<div class="hint">Leave blank for the default: 4% for 30 years or less of retirement, 3.75% up to 35, 3.5% up to 40, 3.25% beyond.</div>
+<label>Plan to age</label><input id="life" type="number" value="95">
+</details>
+
+<button onclick="run()">Find My Number</button>
+
+<div class="res" id="out" style="display:none">
+<div>Your Stand Down Number at <span id="tAge"></span></div>
+<div class="big" id="numF"></div>
+<div class="small" id="numT"></div>
+<div class="small" id="swrUsed"></div>
+<div class="row"><div>If you change nothing, you'll have</div><div class="big" id="proj"></div><div class="small" id="earliest"></div></div>
+<div class="row"><div>To hit your target age, save an extra</div><div class="big" id="extra"></div><div class="small" id="gap"></div></div>
+<div class="small warn" id="warn"></div>
+</div>
+
+<footer>Estimates only. Projections use steady average returns and are not guarantees. Not financial advice.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const $f=n=>'$'+Math.round(n).toLocaleString('en-US');
+function fv(b,c,r,n){return r==0?b+c*n:b*Math.pow(1+r,n)+c*(Math.pow(1+r,n)-1)/r}
+function run(){
+const age=+$('age').value,target=+$('target').value,spend=+$('spend').value,bal=+$('bal').value,contrib=+$('contrib').value;
+const inf=(+$('inf').value)/100,r=(+$('ret').value)/100,life=+$('life').value;
+const pen=+$('pen').value,ss=+$('ss').value,ssAge=+$('ssAge').value||67;
+let swr=$('swr').value===''?null:(+$('swr').value)/100;
+if(!(target>age)||!(life>target)){alert('Check your ages: target must be above current age and below plan-to age.');return}
+const len=life-target;
+if(swr==null){swr=len<=30?0.04:len<=35?0.0375:len<=40?0.035:0.0325}
+function wb(a,amt,start){const yrs=life-a;if(yrs<=0)return 0;return amt*Math.max(0,life-Math.max(start,a))/yrs}
+const penAge=$('penAge').value===''?null:+$('penAge').value;
+function need(a){const n=a-age;const net=Math.max(0,spend-wb(a,pen,penAge==null?a:penAge)-wb(a,ss,ssAge));return net*12*Math.pow(1+inf,n)/swr}
+const nT=target-age,reqT=need(target),projT=fv(bal,contrib,r,nT);
+$('out').style.display='block';
+$('tAge').textContent='age '+target;
+$('numF').textContent=$f(reqT);
+$('numT').textContent=$f(reqT/Math.pow(1+inf,nT))+' in today\'s dollars';
+$('swrUsed').textContent='Withdrawal rate used: '+(swr*100).toFixed(2)+'%. Retirement length: '+len+' years.';
+let e=null;for(let a=age;a<life;a++){if(fv(bal,contrib,r,a-age)>=need(a)){e=a;break}}
+$('proj').textContent=$f(projT);
+$('earliest').textContent=e==null?'On this path you do not reach your number before age '+life+'.':(e<=target?'You are on track to stand down as early as age '+e+'.':'On this path you reach your number at age '+e+'.');
+const gap=Math.max(0,reqT-projT);
+let extra=0;
+if(gap>0){extra=(r==0?gap/nT:gap*r/(Math.pow(1+r,nT)-1))/12}
+$('extra').textContent=$f(extra)+'/month';
+$('gap').textContent=gap>0?'That closes a shortfall of '+$f(gap)+' by age '+target+'.':'You are already on track for your target age.';
+$('warn').textContent=swr>r?'Your withdrawal rate is higher than your return, so you may run out of money before age '+life+'.':'';
+}
+</script></body></html>
