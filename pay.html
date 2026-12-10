@@ -7,9 +7,11 @@ body{margin:0;background:#12151a;color:#f2efe6;font-family:Arial,sans-serif;padd
 h1{color:#d8b26a;margin:0 0 6px}
 label{display:block;margin:18px 0 6px;color:#b8bcc4;font-size:14px}
 select,input{width:100%;padding:12px;font-size:16px;border-radius:8px;border:0;background:#1e2227;color:#f2efe6;box-sizing:border-box}
+.two{display:flex;gap:10px}
 .res{margin-top:24px;padding:20px;background:#1e2227;border-radius:12px;text-align:center}
 .big{font-size:36px;color:#d8b26a;font-weight:bold}
 .small{color:#b8bcc4;font-size:13px;margin-top:8px}
+.hint{font-size:12px;color:#8d929b;margin-top:4px}
 a{color:#d8b26a}
 footer{margin-top:30px;font-size:12px;color:#b8bcc4}
 </style></head><body><div class="wrap">
@@ -17,14 +19,17 @@ footer{margin-top:30px;font-size:12px;color:#b8bcc4}
 <h1>Basic Pay Lookup</h1>
 <div class="small" id="eff"></div>
 <label>Pay grade</label><select id="grade"></select>
-<label>Years of service</label><input id="yos" type="number" min="0" max="45" step="1" value="4">
+<label>Time in service</label>
+<div class="two"><input id="yos" type="number" min="0" max="45" step="1" value="4" aria-label="Years"><input id="mos" type="number" min="0" max="11" step="1" value="0" aria-label="Months"></div>
+<div class="hint">Years on the left, months on the right. Pay bands read "over" a number of years, so 4 years 0 months is still in the "over 3" band, and 4 years 1 month moves up.</div>
 <div class="res"><div class="big" id="mo">-</div><div>per month (basic pay)</div>
+<div class="small" id="band"></div>
 <div class="small" id="yr"></div><div class="small" id="drill"></div><div class="small" id="note"></div></div>
 <footer>Basic pay only. BAH, BAS, and special pays are not included. Source: DFAS. Not financial advice. Verify current numbers at dfas.mil.</footer>
 </div>
 <script>
 fetch('paytable.json').then(r=>r.json()).then(d=>{
-const g=document.getElementById('grade'),y=document.getElementById('yos');
+const g=document.getElementById('grade'),y=document.getElementById('yos'),mm=document.getElementById('mos');
 const groups=[['Enlisted',d.enlisted],['Warrant Officer',d.warrant],['Officer',d.officer],['Officer (over 4 yrs prior enlisted/warrant)',d.officer_prior_enlisted]];
 const all={};
 for(const [n,t] of groups){const og=document.createElement('optgroup');og.label=n;
@@ -33,15 +38,17 @@ g.appendChild(og);}
 g.value='E-5';
 document.getElementById('eff').textContent='Rates effective '+d.effective;
 function idx(yrs){let i=0;for(let j=1;j<d.thresholds.length;j++){if(yrs>d.thresholds[j]){i=j}}return i}
+function bandName(i){return i==0?'2 years or less':'Over '+d.thresholds[i]+' years'}
 function calc(){
-const yrs=parseFloat(y.value)||0,row=all[g.value],v=row[idx(yrs)];
+const yrs=(parseFloat(y.value)||0)+(parseFloat(mm.value)||0)/12,row=all[g.value],i=idx(yrs),v=row[i];
 const f=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const m=document.getElementById('mo');
-if(v==null){m.textContent='N/A';document.getElementById('yr').textContent='No pay rate for this grade at these years of service.';document.getElementById('drill').textContent='';document.getElementById('note').textContent='';return}
+document.getElementById('band').textContent='Pay band: '+bandName(i);
+if(v==null){m.textContent='N/A';document.getElementById('yr').textContent='No pay rate for this grade at this time in service.';document.getElementById('drill').textContent='';document.getElementById('note').textContent='';return}
 m.textContent=f(v);
 document.getElementById('yr').textContent=f(v*12)+' per year';
 document.getElementById('drill').textContent='Reserve/Guard drill pay: '+f(v/30)+' per drill, '+f(v/30*4)+' for a 4-drill weekend';
 document.getElementById('note').textContent=['O-1','O-2','O-3'].includes(g.value)?'O-1 to O-3 apply to officers with 4 or fewer years of prior enlisted or warrant service. Otherwise use O-1E to O-3E.':'';
 }
-g.onchange=calc;y.oninput=calc;calc();});
+g.onchange=calc;y.oninput=calc;mm.oninput=calc;calc();});
 </script></body></html>
