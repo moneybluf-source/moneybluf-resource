@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Military Pension Calculator | Money BLUF</title>
+<style>
+body{margin:0;background:#12151a;color:#f2efe6;font-family:Arial,sans-serif;padding:30px 20px}
+.wrap{max-width:480px;margin:auto}
+h1{color:#d8b26a;margin:6px 0}
+h2{color:#d8b26a;font-size:16px;margin:26px 0 0}
+label{display:block;margin:16px 0 6px;color:#b8bcc4;font-size:14px}
+input,select{width:100%;padding:12px;font-size:16px;border-radius:8px;border:0;background:#1e2227;color:#f2efe6;box-sizing:border-box}
+.two{display:flex;gap:10px}
+.hint{font-size:12px;color:#8d929b;margin-top:4px}
+button{width:100%;margin-top:22px;padding:14px;font-size:17px;font-weight:bold;border:0;border-radius:8px;background:#d8b26a;color:#12151a}
+.res{margin-top:24px;padding:20px;background:#1e2227;border-radius:12px}
+.big{font-size:34px;color:#d8b26a;font-weight:bold}
+.row{margin-top:14px;padding-top:14px;border-top:1px solid #2c3138}
+.small{color:#b8bcc4;font-size:13px;margin-top:6px}
+.warn{color:#e8956d;font-size:13px;margin-top:8px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+td,th{padding:8px 4px;text-align:right;border-bottom:1px solid #2c3138}
+th:first-child,td:first-child{text-align:left}
+th{color:#b8bcc4;font-weight:normal}
+a{color:#d8b26a}
+footer{margin-top:30px;font-size:12px;color:#b8bcc4}
+</style></head><body><div class="wrap">
+<a href="index.html">&larr; Back</a>
+<h1>Military Pension Calculator</h1>
+<div class="small">Estimate your monthly retired pay under High-3 (Legacy) or the Blended Retirement System (BRS).</div>
+
+<label>Retirement system</label>
+<select id="sys"><option value="0.025">High-3 (Legacy): 2.5% per year</option><option value="0.02">BRS: 2.0% per year</option></select>
+<div class="hint">BRS applies if you joined on or after Jan 1, 2018, or opted in. Everyone else is High-3.</div>
+
+<label>Years and months of service at retirement</label>
+<div class="two"><input id="yrs" type="number" value="20" min="0" max="45"><input id="mos" type="number" value="0" min="0" max="11"></div>
+<div class="hint">Years on the left, months on the right.</div>
+
+<h2>YOUR HIGH-3</h2>
+<label>Pay grade at retirement (to estimate High-3)</label>
+<select id="grade"><option value="">I'll enter my own High-3</option></select>
+<div class="hint">Uses 2026 DFAS basic pay rates for the last three years of service. No future raises.</div>
+<label>Or enter your High-3 average (monthly basic pay, $)</label>
+<input id="h3" type="number" placeholder="e.g. 5500">
+<div class="hint">If you enter a number here, it overrides the pay grade estimate.</div>
+
+<label>Yearly cost-of-living adjustment (%)</label>
+<input id="cola" type="number" step="0.1" value="2.5">
+
+<button onclick="run()">Calculate Pension</button>
+
+<div class="res" id="out" style="display:none">
+<div>Estimated monthly retired pay</div>
+<div class="big" id="mo"></div>
+<div class="small" id="yr"></div>
+<div class="small" id="formula"></div>
+<div class="warn" id="warn"></div>
+<div class="row"><div>High-3 vs BRS at your numbers</div>
+<table><tr><th></th><th>Monthly</th><th>Yearly</th></tr>
+<tr><td>High-3 (2.5%)</td><td id="c1m"></td><td id="c1y"></td></tr>
+<tr><td>BRS (2.0%)</td><td id="c2m"></td><td id="c2y"></td></tr></table>
+<div class="small" id="diff"></div></div>
+<div class="row"><div>With cost-of-living adjustments</div>
+<table><tr><th>After</th><th>Monthly</th></tr>
+<tr><td>10 years retired</td><td id="k10"></td></tr>
+<tr><td>20 years retired</td><td id="k20"></td></tr>
+<tr><td>30 years retired</td><td id="k30"></td></tr></table>
+<div class="small">These are future dollars. Their buying power stays about the same as today's pension.</div></div>
+<div class="row" id="tblWrap"><div>If you retire at different years of service</div>
+<table id="tbl"><tr><th>Years</th><th>High-3 avg</th><th>Monthly</th></tr></table></div>
+<div class="small" style="margin-top:14px">Enter this monthly amount into the <a href="standdown.html">Stand Down Number</a> to see how it lowers the savings you need.</div>
+</div>
+
+<div class="small" style="margin-top:20px">Under BRS you may take 25% or 50% of your retired pay as a lump sum, which reduces monthly pay until about age 67. This calculator does not model that choice. Reserve and Guard retirements use points, not years. Disability retirements follow different rules.</div>
+<footer>Estimates only. Based on the 2.5% and 2.0% multipliers times your highest 36 months of basic pay. Not financial advice. Verify with your service retirement office.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const f=n=>'$'+Math.round(n).toLocaleString('en-US');
+let d=null,all={};
+fetch('paytable.json').then(r=>r.json()).then(j=>{d=j;
+const groups=[['Enlisted',j.enlisted],['Warrant Officer',j.warrant],['Officer',j.officer],['Officer (over 4 yrs prior enlisted/warrant)',j.officer_prior_enlisted]];
+for(const [n,t] of groups){const og=document.createElement('optgroup');og.label=n;
+for(const k of Object.keys(t)){all[k]=t[k];const o=document.createElement('option');o.value=k;o.textContent=k;og.appendChild(o);}
+$('grade').appendChild(og);}
+}).catch(()=>{$('grade').disabled=true});
+function idx(y){let i=0;for(let j=1;j<d.thresholds.length;j++){if(y>d.thresholds[j])i=j}return i}
+function est(g,y){
+const v=[y-2.5,y-1.5,y-0.5].map(x=>all[g][idx(Math.max(0,x))]).filter(x=>x!=null);
+return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+function run(){
+const y=(+$('yrs').value||0)+(+$('mos').value||0)/12,m=+$('sys').value,cola=(+$('cola').value)/100,g=$('grade').value;
+let h3=+$('h3').value;
+if(!(h3>0)){if(g&&d){h3=est(g,y)}}
+if(!(h3>0)){alert('Enter your High-3 average or choose a pay grade.');return}
+const pen=m*y*h3;
+$('out').style.display='block';
+$('mo').textContent=f(pen);
+$('yr').textContent=f(pen*12)+' per year before taxes';
+$('formula').textContent=(m*100).toFixed(1)+'% x '+y.toFixed(2)+' years x '+f(h3)+' High-3 = '+(m*y*100).toFixed(1)+'% of your High-3';
+$('warn').textContent=y<20?'Most members need 20 years of service for retired pay. Under 20, this is not a standard retirement.':'';
+const a=0.025*y*h3,b=0.02*y*h3;
+$('c1m').textContent=f(a);$('c1y').textContent=f(a*12);$('c2m').textContent=f(b);$('c2y').textContent=f(b*12);
+$('diff').textContent='BRS pays about '+f(a-b)+' less per month ('+f((a-b)*12)+' a year). BRS adds a TSP match to make up for it.';
+[10,20,30].forEach(n=>{$('k'+n).textContent=f(pen*Math.pow(1+cola,n))});
+const t=$('tbl');while(t.rows.length>1)t.deleteRow(1);
+if(g&&d&&!(+$('h3').value>0)){$('tblWrap').style.display='block';
+[20,22,24,26,28,30].forEach(yy=>{const hh=est(g,yy);if(hh==null)return;const r=t.insertRow();r.insertCell().textContent=yy;r.insertCell().textContent=f(hh);r.insertCell().textContent=f(m*yy*hh)})}
+else{$('tblWrap').style.display='none'}
+}
+</script></body></html>
