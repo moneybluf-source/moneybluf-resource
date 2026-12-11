@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly Target Calculator | Money BLUF</title>
+<meta name="description" content="Free calculator: how much to invest each month to reach a target amount by a chosen age.">
+<style>
+:root{--bg:#14171A;--card:#1E2328;--text:#F0EDE4;--muted:#B9C0C7;--tan:#D9B26A;--sage:#A5B882;--rust:#E08A68;--line:#2D343B}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:22px 16px 40px}
+h1,h2,h3,.cond{font-family:"Barlow Condensed","Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+h1{font-size:38px;margin:4px 0 6px;line-height:1.05}
+h2{font-size:22px;margin:0 0 10px;color:var(--tan)}
+.sub{color:var(--muted);font-size:15px;margin:0 0 18px}
+.card{background:var(--card);border-radius:14px;padding:18px;margin-bottom:14px}
+label,.lbl{display:block;font-size:14px;color:var(--muted);margin:14px 0 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=number]{width:100%;min-height:48px;padding:10px 12px;font-size:18px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;font-family:inherit}
+input[type=number]:focus,button:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--tan);outline-offset:2px}
+.help{font-size:12px;color:var(--muted);margin-top:5px}
+.rate{display:flex;align-items:center;gap:12px}
+.rate input[type=number]{width:92px;flex:none}
+input[type=range]{flex:1;min-width:0;height:44px;accent-color:#D9B26A;background:transparent}
+.toggle{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:10px;font-size:16px;color:var(--text)}
+.toggle input{width:24px;height:24px;accent-color:#D9B26A;flex:none}
+.hidden{display:none}
+.msg{background:#3a2620;border:1px solid var(--rust);color:#F4C9B8;border-radius:10px;padding:12px;margin-bottom:14px;font-size:15px}
+.headline{text-align:center}
+.headline .k{color:var(--muted);font-size:14px}
+.big{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:54px;line-height:1.05;color:var(--tan);margin:4px 0}
+.big small{font-size:24px;color:var(--text)}
+.note{color:var(--muted);font-size:14px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.stat{background:var(--bg);border-radius:10px;padding:12px;text-align:center}
+.stat .v{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:28px}
+.stat .t{font-size:12px;color:var(--muted)}
+.put .v{color:var(--sage)}.grow .v{color:var(--tan)}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:12px;background:var(--bg)}
+.bar span{display:block;height:100%}
+svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500;font-size:13px}
+tr.me td{color:var(--tan);font-weight:700}
+.wait{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wait .stat .v{color:var(--rust)}
+.disc{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.brand{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
+.brand b{color:var(--tan)}
+p{margin:0 0 10px}
+code{background:var(--bg);padding:2px 6px;border-radius:6px;font-size:13px;word-break:break-word}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Monthly Target Calculator</h1>
+<p class="sub">Pick a goal and an age. See what to invest each month to get there.</p>
+
+<div class="card" id="inputs">
+  <div class="grid">
+    <div><label for="age">Current age</label><input id="age" type="number" inputmode="numeric" min="0" max="99" value="30"></div>
+    <div><label for="tage">Target age</label><input id="tage" type="number" inputmode="numeric" min="1" max="100" value="65"></div>
+  </div>
+  <label for="target">Target amount ($)</label>
+  <input id="target" type="number" inputmode="decimal" min="0" step="1000" value="1000000">
+
+  <label for="rateBox">Annual rate of return (%)</label>
+  <div class="rate">
+    <input id="rateRange" type="range" min="0" max="15" step="0.5" value="7" aria-label="Annual rate of return slider">
+    <input id="rateBox" type="number" inputmode="decimal" min="0" max="15" step="0.5" value="7">
+  </div>
+
+  <label for="bal">Current invested balance ($, optional)</label>
+  <input id="bal" type="number" inputmode="decimal" min="0" step="100" value="0">
+
+  <label for="emp">Monthly employer or government contribution ($, optional)</label>
+  <input id="emp" type="number" inputmode="decimal" min="0" step="10" value="0">
+  <div class="help">For example, the BRS TSP match.</div>
+
+  <label class="toggle" for="inflOn"><input id="inflOn" type="checkbox"> Adjust for inflation</label>
+  <div id="inflBox" class="hidden">
+    <label for="infl">Inflation rate (%)</label>
+    <input id="infl" type="number" inputmode="decimal" min="0" max="15" step="0.1" value="3">
+    <div class="help" id="realNote"></div>
+  </div>
+</div>
+
+<div id="msg" class="msg hidden" role="alert"></div>
+
+<div id="results">
+  <div class="card headline">
+    <div class="k" id="hk">To reach your target, invest</div>
+    <div class="big" id="big"></div>
+    <div class="note" id="totalLine"></div>
+  </div>
+
+  <div class="card">
+    <h2>Your money vs. growth</h2>
+    <div class="split">
+      <div class="stat put"><div class="v" id="putIn"></div><div class="t">You put in</div></div>
+      <div class="stat grow"><div class="v" id="growth"></div><div class="t">Growth earned</div></div>
+    </div>
+    <div class="note" id="empLine" style="margin-top:10px"></div>
+    <div class="bar" aria-hidden="true"><span id="b1" style="background:var(--sage)"></span><span id="b2" style="background:#7d8f66"></span><span id="b3" style="background:var(--tan)"></span></div>
+  </div>
+
+  <div class="card">
+    <h2>Balance by age</h2>
+    <div id="chart"></div>
+  </div>
+
+  <div class="card">
+    <h2>Cost of waiting</h2>
+    <div class="wait">
+      <div class="stat"><div class="v" id="w5"></div><div class="t" id="w5t">Start 5 years later</div></div>
+      <div class="stat"><div class="v" id="w10"></div><div class="t" id="w10t">Start 10 years later</div></div>
+    </div>
+    <div class="note" id="waitNote" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Monthly amount by start age</h2>
+    <table><thead><tr><th>Start age</th><th>Per month</th><th>Years</th></tr></thead><tbody id="tbody"></tbody></table>
+    <div class="help" id="tableNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>How it works</h2>
+    <p>Your money grows a little every month, and each new deposit also grows. The calculator works backward from your goal. It first lets your current balance grow until the target age. Whatever is still missing must come from monthly deposits.</p>
+    <p>The deposit is: <code>needed &times; r &divide; ((1 + r)<sup>n</sup> &minus; 1)</code>, where r is the annual rate divided by 12 and n is the number of months. At a 0% rate, it is simply the amount needed divided by n.</p>
+    <p>Turning on inflation uses a "real" return, which is <code>(1 + rate) &divide; (1 + inflation) &minus; 1</code>. Your target is then in today's dollars.</p>
+  </div>
+
+  <div class="disc">Educational tool only. Assumes a constant rate of return, monthly compounding, and contributions made at the end of each month. Does not account for taxes, fees, or market volatility unless inflation is switched on. Actual returns vary and are not guaranteed. Not financial advice.</div>
+</div>
+
+<div class="brand"><b>Money BLUF</b> | Military money, bottom line first.</div>
+</div>
+
+<script>
+/* ===== math ===== */
+function monthlyRate(annualPct){return annualPct/100/12}
+function realAnnual(rate,infl){return (1+rate)/(1+infl)-1}
+function required(target,bal,rAnnual,months){
+  if(months<=0)return 0;
+  const r=rAnnual/12;
+  const fvBal=bal*Math.pow(1+r,months);
+  const need=target-fvBal;
+  if(need<=0)return 0;
+  if(r===0)return need/months;
+  return need*r/(Math.pow(1+r,months)-1);
+}
+function series(bal,contrib,rAnnual,months,delay){
+  const r=rAnnual/12,out=[bal];let b=bal;
+  for(let m=1;m<=months;m++){b=b*(1+r)+(m>delay?contrib:0);out.push(b)}
+  return out;
+}
+/* ===== helpers ===== */
+const $=id=>document.getElementById(id);
+const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+const num=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)?v:d};
+function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
+
+function effRate(){
+  let rate=clamp(num('rateBox',7),0,15)/100;
+  if($('inflOn').checked){const i=clamp(num('infl',3),0,15)/100;return realAnnual(rate,i)}
+  return rate;
+}
+function showMsg(t){const m=$('msg');if(t){m.textContent=t;m.classList.remove('hidden');$('results').classList.add('hidden')}else{m.classList.add('hidden');$('results').classList.remove('hidden')}}
+
+function drawChart(vals,age,target){
+  const W=520,H=240,pl=54,pr=12,pt=14,pb=34;
+  const n=vals.length,yrs=(n-1)/12;
+  const pts=[];for(let y=0;y<=Math.floor(yrs);y++)pts.push([y,vals[y*12]]);
+  if(yrs%1!==0)pts.push([yrs,vals[n-1]]);
+  const maxV=Math.max(target,...pts.map(p=>p[1]))*1.05||1;
+  const X=y=>pl+(y/yrs)*(W-pl-pr),Y=v=>pt+(1-v/maxV)*(H-pt-pb);
+  let g='';
+  for(let i=0;i<=4;i++){const v=maxV*i/4,y=Y(v);
+    g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#2D343B"/><text x="${pl-6}" y="${y+4}" fill="#B9C0C7" font-size="11" text-anchor="end">${abbr(v)}</text>`}
+  const step=yrs>30?10:yrs>15?5:yrs>6?2:1;
+  for(let y=0;y<=yrs;y+=step){g+=`<text x="${X(y)}" y="${H-12}" fill="#B9C0C7" font-size="11" text-anchor="middle">${Math.round(age+y)}</text>`}
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(target)}" y2="${Y(target)}" stroke="#E08A68" stroke-dasharray="5 4"/>`;
+  const d=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
+  const area=d+` L${X(pts[pts.length-1][0]).toFixed(1)} ${Y(0)} L${X(0)} ${Y(0)} Z`;
+  g+=`<path d="${area}" fill="#D9B26A" opacity=".12"/><path d="${d}" fill="none" stroke="#D9B26A" stroke-width="3" stroke-linejoin="round"/>`;
+  $('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart of projected balance by age">${g}</svg><div class="help">Dashed line is your target. Horizontal axis shows age.</div>`;
+}
+function abbr(v){if(v>=1e6)return '$'+(v/1e6).toFixed(v>=1e7?0:1).replace(/\.0$/,'')+'M';if(v>=1e3)return '$'+Math.round(v/1e3)+'K';return '$'+Math.round(v)}
+
+function update(){
+  const age=num('age',30),tage=num('tage',65),target=Math.max(0,num('target',1e6)),
+        bal=Math.max(0,num('bal',0)),emp=Math.max(0,num('emp',0));
+  const ra=effRate();
+  $('realNote').textContent=$('inflOn').checked?'Real return used: '+(ra*100).toFixed(2)+'%. Your target is treated as today\'s dollars.':'';
+  $('inflBox').classList.toggle('hidden',!$('inflOn').checked);
+  if(!(age<tage)){showMsg('Current age must be less than target age.');return}
+  if(age<0||tage>100){showMsg('Enter ages between 0 and 100.');return}
+  showMsg('');
+  const months=Math.round((tage-age)*12);
+  const total=required(target,bal,ra,months);
+  const oop=Math.max(0,total-emp);
+  const alreadyThere=total===0;
+  const contrib=Math.max(total,emp);
+  /* headline */
+  if(alreadyThere&&bal*Math.pow(1+ra/12,months)>=target){
+    $('hk').textContent='Your current balance already reaches the target';
+    $('big').innerHTML='$0<small> per month</small>';
+    $('totalLine').textContent='Growth alone gets you there by age '+tage+'.';
+  }else{
+    $('hk').textContent='To reach '+usd(target)+' by age '+tage+', invest';
+    $('big').innerHTML=usd(oop)+'<small> per month</small>';
+    $('totalLine').textContent=emp>0?(oop===0?'Your employer or government contribution of '+usd(emp)+' per month covers it.':'Total going in: '+usd(total)+' per month, including '+usd(emp)+' from your employer or government.'):'';
+  }
+  /* put in vs growth */
+  const vals=series(bal,contrib,ra,months,0);
+  const end=vals[vals.length-1];
+  const you=bal+(emp>=total?0:(total-emp))*months;
+  const empTot=Math.min(emp,contrib)*months;
+  const growth=Math.max(0,end-you-empTot);
+  $('putIn').textContent=usd(you);$('growth').textContent=usd(growth);
+  $('empLine').textContent=empTot>0?'Plus '+usd(empTot)+' from your employer or government contributions.':'';
+  const tot=you+empTot+growth||1;
+  $('b1').style.width=(you/tot*100)+'%';$('b2').style.width=(empTot/tot*100)+'%';$('b3').style.width=(growth/tot*100)+'%';
+  drawChart(vals,age,target);
+  /* waiting */
+  [5,10].forEach(y=>{
+    const el=$('w'+y);$('w'+y+'t').textContent='Start '+y+' years later (age '+Math.round(age+y)+')';
+    const left=months-y*12;
+    if(left<=0){el.textContent='Not enough time';el.style.fontSize='18px';return}
+    el.style.fontSize='';
+    const t=required(target,bal,ra,months)>0?requiredDelay(target,bal,ra,months,left):0;
+    el.textContent=usd(Math.max(0,t-emp))+'/mo';
+  });
+  const base=oop;
+  const w5=months>60?Math.max(0,requiredDelay(target,bal,ra,months,months-60)-emp):null;
+  $('waitNote').textContent=w5!=null&&base>=0&&w5>base?'Waiting 5 years raises your monthly amount by '+usd(w5-base)+'. Your balance keeps growing in the meantime.':'Your current balance keeps growing while you wait.';
+  /* table */
+  const rows=[20,25,30,35,40,45,50,55,60].filter(a=>a<tage);
+  if(age<tage&&!rows.includes(age))rows.push(age);
+  rows.sort((a,b)=>a-b);
+  $('tbody').innerHTML=rows.map(a=>{
+    const m=(tage-a)*12,v=required(target,0,ra,m);
+    return `<tr class="${a===age?'me':''}"><td>${a}${a===age?' (you)':''}</td><td>${usd(v)}</td><td>${tage-a}</td></tr>`}).join('');
+  $('tableNote').textContent='Each row starts from $0 with no employer contribution, at '+(ra*100).toFixed(1).replace('.0','')+'% to age '+tage+'.';
+}
+function requiredDelay(target,bal,rAnnual,months,payMonths){
+  const r=rAnnual/12,need=target-bal*Math.pow(1+r,months);
+  if(need<=0)return 0;
+  return r===0?need/payMonths:need*r/(Math.pow(1+r,payMonths)-1);
+}
+/* ===== wiring ===== */
+$('rateRange').addEventListener('input',()=>{$('rateBox').value=$('rateRange').value;update()});
+$('rateBox').addEventListener('input',()=>{const v=clamp(num('rateBox',7),0,15);$('rateRange').value=v;update()});
+['age','tage','target','bal','emp','infl'].forEach(id=>$(id).addEventListener('input',update));
+$('inflOn').addEventListener('change',update);
+update();
+</script>
+</body>
+</html>
