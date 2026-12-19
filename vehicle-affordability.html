@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Much Vehicle Can You Afford? | Money BLUF</title>
+<meta name="description" content="Free vehicle affordability calculator using the 20/4/10 rule.">
+<style>
+:root{--bg:#14171A;--card:#1E2328;--text:#F0EDE4;--muted:#B9C0C7;--tan:#D9B26A;--sage:#A5B882;--rust:#E08A68;--line:#2D343B}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:22px 16px 40px}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+h1{font-size:38px;margin:4px 0 6px;line-height:1.05}
+h2{font-size:22px;margin:0 0 10px;color:var(--tan)}
+.sub{color:var(--muted);font-size:15px;margin:0 0 14px}
+.rule{display:flex;gap:8px;margin-bottom:16px}
+.rule div{flex:1;background:var(--card);border-radius:12px;padding:10px 6px;text-align:center}
+.rule b{display:block;font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-size:30px;color:var(--tan);line-height:1}
+.rule span{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border-radius:14px;padding:18px;margin-bottom:14px}
+label,.lbl{display:block;font-size:14px;color:var(--muted);margin:14px 0 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=number],select{width:100%;min-height:48px;padding:10px 12px;font-size:18px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;font-family:inherit}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--tan);outline-offset:2px}
+.help{font-size:12px;color:var(--muted);margin-top:5px}
+.toggle{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:10px;font-size:15px;color:var(--text)}
+.toggle input{width:24px;height:24px;accent-color:#D9B26A;flex:none}
+.hidden{display:none}
+.msg{background:#3a2620;border:1px solid var(--rust);color:#F4C9B8;border-radius:10px;padding:12px;margin-bottom:14px;font-size:15px}
+.headline{text-align:center}
+.headline .k{color:var(--muted);font-size:14px}
+.big{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:56px;line-height:1.05;color:var(--tan);margin:4px 0}
+.note{color:var(--muted);font-size:14px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.stat{background:var(--bg);border-radius:10px;padding:12px;text-align:center}
+.stat .v{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:28px}
+.stat .t{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500;font-size:13px}
+tr.me td{color:var(--tan);font-weight:700}
+.chips{display:grid;gap:8px;margin-top:12px}
+.chip{display:flex;justify-content:space-between;gap:10px;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}
+.ok{color:var(--sage);font-weight:700}.bad{color:var(--rust);font-weight:700}
+.disc{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.brand{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
+.brand b{color:var(--tan)}
+p{margin:0 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>How Much Vehicle Can You Afford?</h1>
+<p class="sub">Enter your income. The 20/4/10 rule does the rest.</p>
+<div class="rule"><div><b>20%</b><span>down payment</span></div><div><b>4 yrs</b><span>max loan</span></div><div><b>10%</b><span>of income, max payment</span></div></div>
+
+<div class="card">
+  <label for="inc">Gross annual income ($)</label>
+  <input id="inc" type="number" inputmode="decimal" min="0" step="1000" value="60000">
+  <div class="help">Use your pre-tax pay. Service members can include base pay plus BAH and BAS, or use base pay alone for a more cautious number.</div>
+  <div class="grid">
+    <div><label for="down">Down payment (%)</label><input id="down" type="number" inputmode="decimal" min="0" max="90" step="1" value="20"></div>
+    <div><label for="term">Loan term</label>
+      <select id="term"><option value="2">2 years</option><option value="3">3 years</option><option value="4" selected>4 years</option><option value="5">5 years</option><option value="6">6 years</option><option value="7">7 years</option></select></div>
+    <div><label for="cap">Max payment (% of income)</label><input id="cap" type="number" inputmode="decimal" min="1" max="50" step="0.5" value="10"></div>
+    <div><label for="apr">Interest rate APR (%)</label><input id="apr" type="number" inputmode="decimal" min="0" max="30" step="0.1" value="6.5"></div>
+  </div>
+  <div class="help">New-car loans averaged 6.36% in Q3 2026 and used-car loans about 11%, per Experian. Your rate depends on your credit and lender.</div>
+  <div class="grid">
+    <div><label for="tax">Tax, title, and fees (%)</label><input id="tax" type="number" inputmode="decimal" min="0" max="25" step="0.5" value="7"></div>
+    <div><label for="extra">Trade-in or extra cash ($)</label><input id="extra" type="number" inputmode="decimal" min="0" step="500" value="0"></div>
+  </div>
+  <label class="toggle" for="tot"><input id="tot" type="checkbox" checked> Count insurance, fuel, and upkeep inside the 10% (total car costs)</label>
+  <div id="otherBox">
+    <label for="other">Other monthly car costs ($)</label>
+    <input id="other" type="number" inputmode="decimal" min="0" step="10" value="250">
+    <div class="help">Insurance, fuel, maintenance, and registration. The 10% covers your payment plus these costs, so they reduce the payment you can afford. Uncheck the box above to apply the 10% to the payment only.</div>
+  </div>
+</div>
+
+<div id="msg" class="msg hidden" role="alert"></div>
+
+<div id="results">
+  <div class="card headline">
+    <div class="k">You can afford a vehicle priced up to</div>
+    <div class="big" id="price"></div>
+    <div class="note" id="priceNote"></div>
+  </div>
+
+  <div class="card">
+    <h2>The numbers</h2>
+    <div class="split">
+      <div class="stat"><div class="v" id="pay"></div><div class="t">Monthly payment</div></div>
+      <div class="stat"><div class="v" id="dp"></div><div class="t">Cash down at signing</div></div>
+      <div class="stat"><div class="v" id="loan"></div><div class="t">Loan amount</div></div>
+      <div class="stat"><div class="v" id="int"></div><div class="t">Total interest</div></div>
+    </div>
+    <div class="note" id="otdLine" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Why 4 years?</h2>
+    <p class="note">Same monthly payment, different loan lengths. Longer loans raise the price you can reach, but you pay far more interest.</p>
+    <table><thead><tr><th>Loan</th><th>Max price</th><th>Interest</th></tr></thead><tbody id="tbody"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>Check a vehicle</h2>
+    <label for="chk">Sticker price of a vehicle you are considering ($)</label>
+    <input id="chk" type="number" inputmode="decimal" min="0" step="500" placeholder="e.g. 28000">
+    <div id="chkOut" class="hidden">
+      <div class="split">
+        <div class="stat"><div class="v" id="cPay"></div><div class="t">Monthly payment</div></div>
+        <div class="stat"><div class="v" id="cDown"></div><div class="t">Cash down needed</div></div>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>How it works</h2>
+    <p>Your maximum payment is your monthly income times the payment limit. That payment is turned into the largest loan it can support over your chosen term and interest rate. The loan covers the share of the price you are not paying up front, so the 20% down payment sets the full out-the-door price. Tax and fees are then backed out to get the sticker price.</p>
+    <p>The 20/4/10 rule keeps you from owning a car that is worth less than you owe, and it limits how much of your pay goes to a depreciating asset.</p>
+  </div>
+
+  <div class="disc">Educational tool only. Uses a fixed interest rate, equal monthly payments, and the numbers you enter. It does not know your credit, lender terms, taxes in your state, or the car's actual cost to own. Not financial advice.</div>
+</div>
+
+<div class="brand"><b>Money BLUF</b> | Military money, bottom line first.</div>
+</div>
+
+<script>
+function maxLoan(pay,aprPct,months){
+  const r=aprPct/100/12;
+  if(months<=0)return 0;
+  return r===0?pay*months:pay*(1-Math.pow(1+r,-months))/r;
+}
+function monthlyPay(loan,aprPct,months){
+  const r=aprPct/100/12;
+  return r===0?loan/months:loan*r/(1-Math.pow(1+r,-months));
+}
+function afford(o){
+  const budget=Math.max(0,o.income/12*o.cap/100-(o.tot?o.other:0));
+  const L=maxLoan(budget,o.apr,o.years*12);
+  const T=(L+o.extra)/(1-o.down/100);
+  const sticker=T/(1+o.tax/100);
+  return {budget,L,T,sticker,downCash:T*o.down/100+o.extra,interest:budget*o.years*12-L};
+}
+const $=id=>document.getElementById(id);
+const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+const num=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)?v:d};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function read(){
+  return {income:Math.max(0,num('inc',0)),down:clamp(num('down',20),0,90),years:parseInt($('term').value,10),
+    cap:clamp(num('cap',10),1,50),apr:clamp(num('apr',6.5),0,30),tax:clamp(num('tax',7),0,25),
+    extra:Math.max(0,num('extra',0)),tot:$('tot').checked,other:Math.max(0,num('other',0))};
+}
+function update(){
+  const o=read();
+  $('otherBox').classList.toggle('hidden',!o.tot);
+  const m=$('msg'),res=$('results');
+  if(!(o.income>0)){m.textContent='Enter your gross annual income to see results.';m.classList.remove('hidden');res.classList.add('hidden');return}
+  const a=afford(o);
+  if(a.budget<=0){m.textContent='Your other monthly car costs use up the whole payment limit. Lower them or raise the limit.';m.classList.remove('hidden');res.classList.add('hidden');return}
+  m.classList.add('hidden');res.classList.remove('hidden');
+  $('price').textContent=usd(a.sticker);
+  $('priceNote').textContent='Out the door, with tax and fees, about '+usd(a.T);
+  $('pay').textContent=usd(a.budget);
+  $('dp').textContent=usd(a.downCash);
+  $('loan').textContent=usd(a.L);
+  $('int').textContent=usd(a.interest);
+  $('otdLine').textContent=(o.tot?'Loan payment limit after '+usd(o.other)+' of other car costs: '+usd(a.budget)+'. ':'')+o.down+'% down, '+o.years+'-year loan at '+o.apr+'% APR.'+(o.extra>0?' Includes '+usd(o.extra)+' extra cash or trade-in.':'');
+  const rows=[3,4,5,6,7].map(y=>{const q=afford({...o,years:y});return `<tr class="${y===o.years?'me':''}"><td>${y} years</td><td>${usd(q.sticker)}</td><td>${usd(q.interest)}</td></tr>`});
+  if(![3,4,5,6,7].includes(o.years)){const q=afford(o);rows.unshift(`<tr class="me"><td>${o.years} years</td><td>${usd(q.sticker)}</td><td>${usd(q.interest)}</td></tr>`)}
+  $('tbody').innerHTML=rows.join('');
+  check(o);
+}
+function check(o){
+  const p=parseFloat($('chk').value);
+  if(!(p>0)){$('chkOut').classList.add('hidden');return}
+  $('chkOut').classList.remove('hidden');
+  const T=p*(1+o.tax/100),downNeed=T*o.down/100+o.extra,L=Math.max(0,T-downNeed),pay=monthlyPay(L,o.apr,o.years*12);
+  const pct=pay/(o.income/12)*100;
+  const allIn=o.tot?(pay+o.other)/(o.income/12)*100:pct;
+  $('cPay').textContent=usd(pay);$('cDown').textContent=usd(downNeed);
+  const ok=(b,t,y,n)=>`<div class="chip"><span>${t}</span><span class="${b?'ok':'bad'}">${b?y:n}</span></div>`;
+  $('chips').innerHTML=
+    ok(o.down>=20,'Down payment: '+o.down+'%','Meets 20%','Below 20%')+
+    ok(o.years<=4,'Loan term: '+o.years+' years','4 years or less','Over 4 years')+
+    ok(allIn<=o.cap+1e-9,(o.tot?'Payment plus car costs: ':'Payment: ')+allIn.toFixed(1)+'% of income','Within '+o.cap+'%','Over '+o.cap+'%');
+}
+['inc','down','term','cap','apr','tax','extra','tot','other','chk'].forEach(id=>{$(id).addEventListener('input',update);$(id).addEventListener('change',update)});
+update();
+</script>
+</body>
+</html>
